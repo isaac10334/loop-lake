@@ -36,12 +36,35 @@
    }
    for(let k=0;k<24;k++){let xx=x+(rand()*100-45)*dir,y=shore-6-rand()*5;oval(xx,round(y),round(rand()*9+2),4,'#282249');r(xx-4,y-4,6,1,'#774264')}
   }
-  // Shoreline landing and lanterns.
-  for(let [x,d] of [[rock,1],[house,-1]]){
-   r(x-(d<0?72:0),shore-5,72,3,ink);r(x-(d<0?72:0),shore-5,72,1,'#aa6363');
-   for(let i=0;i<5;i++){let u=x+d*(28+i*10);r(u,shore-7,2,8,ink);if(i%2===0){r(u,shore-11,1,6,ink);r(u-1,shore-12,3,3,cream);glow(u,shore-11,9,'#ff943091')}}
+  // Build the stone plinths first, then take the front steps down to the pier.
+  const sill=shore-10;
+  for(const [x,half] of [[rock,17],[house,41]]){
+   r(x-half-1,sill-1,2*half+2,11,ink);
+   for(let row=0;row<2;row++)for(let k=0;k<2*half;k+=9){
+    const left=x-half+k,wide=Math.min(8,2*half-k);
+    r(left,sill+1+row*4,wide,3,row?'#332c50':'#534061');
+    r(left,sill+1+row*4,wide,1,row?'#493657':'#87546a');
+   }
+   r(x-half-1,sill-1,2*half+2,2,'#31213e');
+   r(x-half,sill-1,2*half,1,'#ad6558');
   }
-  lighthouse(rock,shore-10);lodge(house,shore-10);
+  lighthouse(rock,sill);lodge(house,sill);
+  for(const [x,d,door,offset] of [[rock,1,rock,22],[house,-1,house+11,46]]){
+   const end=x+d*78, start=door-d*10, left=Math.min(start,end), width=Math.abs(end-start);
+   r(left,shore-5,width,4,ink);r(left,shore-5,width,1,'#d58662');r(left,shore-4,width,1,'#67364a');
+   for(let k=3;k<width;k+=7)r(left+k,shore-5,1,2,'#42253c');
+   for(let k=0;k<3;k++){
+    const y=sill+k*2;
+    r(door-5-k,y,11+k*2,2,'#573044');r(door-5-k,y,11+k*2,1,'#ffad65');
+   }
+   for(let i=0;i<3;i++){
+    const u=x+d*round(offset+(75-offset)*i/2);
+    r(u-1,shore-8,3,9,ink);r(u,shore-7,1,6,'#814553');
+    r(u-1,shore-15,2,10,ink);r(u-2,shore-17,5,6,ink);
+    r(u-1,shore-16,3,4,'#ffb549');r(u,shore-16,1,4,cream);
+    glow(u,shore-14,8,'#ff913b88');
+   }
+  }
   for(let j=0;j<2;j++){let x=j?W-4:5;pine(x,shore,round(95+rand()*28),ink,'#342849');pine(x+(j?-16:16),shore,61,ink)}
   r(0,shore,W,1,ink);
   c=water.getContext('2d');let g=c.createLinearGradient(0,0,0,H-shore);g.addColorStop(0,'#b1618d');g.addColorStop(.37,'#3b3b79');g.addColorStop(1,ink);r(0,0,W,H-shore,g);
@@ -68,7 +91,7 @@
   windowAt(x-19,y-49,9,10);windowAt(x-31,y-26,11,13);windowAt(x-12,y-26,11,13);windowAt(x+21,y-26,11,13);
   r(x+5,y-27,12,27,ink);r(x+7,y-25,8,21,'#d36640');r(x+8,y-24,6,11,cream);dot(x+13,y-9,cream);
   for(let i of [-37,-16,2,18,36])r(x+i,y-32,2,32,ink);
-  r(x-40,y-4,81,4,ink);r(x-40,y-4,81,1,'#c0735d');for(let k=0;k<3;k++)r(x+4-k,y-3+2*k,14+k*2,1,'#eca065');
+  r(x-40,y-4,81,4,ink);r(x-40,y-4,81,1,'#c0735d');r(x+6,y-3,11,3,'#703841');r(x+6,y-3,11,1,'#eca065');
   for(let i=0;i<16;i++){let u=x-36+i*5,v=y-33+round(3*abs(sin(i*PI/7.5)));r(u,v,2,2,i%2?'#ffb849':cream)}
   glow(x+10,y-14,23,'#ff9c444d');
  }

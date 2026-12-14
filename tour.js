@@ -24,7 +24,7 @@ const names=['Flour','Milk','Eggs'];
 function cakes(canvas,n,shopping=false){
  const c=canvas.getContext('2d'),dark='#411e38';c.clearRect(0,0,156,73);
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
- function oval(x,y,w,h,color){for(let j=-h;j<=h;j++){let d=Math.round(w*Math.sqrt(1-j*j/h/h));rect(x-d,y+j,d*2+1,1,color)}}
+ function oval(x,y,w,h,color){for(let j=-h;j<=h;j++){let d=Math.round(w*Math.sqrt(1-(j/(h+.5))**2));rect(x-d,y+j,d*2+1,1,color)}}
  oval(78,62,53,7,'#deb586');
  if(shopping){
   rect(46,11,23,36,dark);rect(48,13,19,30,'#fff1c9');rect(48,17,19,5,'#ff7959');rect(51,25,13,10,'#eda349');
