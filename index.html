@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop Lake • A little tour of Loop Harness &amp; Loop Kit</title>
+<meta name="description" content="Catch the ferry to Loop Lake. Help a tiny team of AI programmers build a pancake app, then take the parts shopping.">
+<meta name="theme-color" content="#101331"><meta property="og:title" content="Loop Lake — Isaac’s software workshop"><meta property="og:description" content="A pixel-art tour of how I want to build apps and games with AI."><meta property="og:image" content="https://isaac10334.github.io/loop-lake/postcard.png">
+<link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg">
+<script src="lake.js" defer></script><script src="tour.js" defer></script></head>
+<body><main>
+<section class="hero" id="top">
+<canvas id="lake" aria-hidden="true"></canvas>
+<header><a href="#top" class="logo"><img width="38" height="32" src="icon.svg" alt="">Loop</a><nav><a href="#recipe">Pancakes</a><a href="#tour">Studio tour</a><button id="motion" aria-label="Pause animation">Pause</button></nav></header>
+<div class="welcome"><h1>Loop Lake</h1><p>I’m Isaac. I’m building tools that could let one person make apps and games with a whole team of AI helpers.</p><a class="key" href="#recipe">Hop aboard <i data-icon="arrow"></i></a></div>
+</section>
+<section id="recipe" class="paper"><div class="wrap split"><div class="story"><h2>It starts with pancakes</h2>
+<p>Say I’m making a family recipe app. I want to be able to say, “Hey, can we add a button that doubles Grandma’s pancake recipe?”</p>
+<h3><i data-icon="bot"></i> Loop Harness</h3><p>This is where I’d give the job to a team of AI helpers. Harness would split up the work, run tests and show me the result. If the flour doubles but the eggs don’t, I want it to catch that before breakfast.</p>
+<h3><i data-icon="box"></i> Loop Kit</h3><p>This is what I’m using to build apps, including Harness itself. It lets me build software in pieces I can reuse. Try doubling the recipe, then take that same little calculator shopping.</p></div>
+<div class="picnic"><div class="ticket"><div class="tickethead"><i data-icon="heart"></i><span id="book">Family recipe box</span><i data-icon="heart"></i></div><canvas id="cakes" width="156" height="73" aria-hidden="true"></canvas><h3 id="dish">Pancakes</h3><div id="ingredients"></div><button class="key" id="double">Double the recipe</button><div id="serves" aria-live="polite">Serves 4</div></div><button id="switch"><i data-icon="cart"></i><span>Try it in a grocery list</span></button></div></div></section>
+<section id="tour"><div class="wrap"><h2>Inside the workshop</h2><p class="intro">Here’s how I imagine the tools fitting together. These are interactive sketches, so you can poke around without changing anything outside this page.</p>
+<div id="stops" role="group" aria-label="Choose a preview"></div>
+<div class="deck"><div class="bar"><button id="prev" aria-label="Previous preview"><i data-icon="back"></i></button><h3 aria-live="polite" id="title"></h3><button id="next" aria-label="Next preview"><i data-icon="arrow"></i></button></div>
+<div id="slide"></div></div></div></section>
+<section class="paper" id="why"><div class="wrap split"><div><h2>What about the next app?</h2><p>Imagine I build a map for a game. A year later I want a road trip planner. I’d love to ask Harness to find that map and help me fit it into the new app with Kit.</p><p>That’s the part I’m excited about. Every project could give me a head start on the next one.</p></div>
+<div class="faq"><details><summary>Whose computers run the AI?</summary><div class="flip" aria-label="Loop backwards spells Pool"><span>L</span><span>O</span><span>O</span><span>P</span></div><p>Mine, for starters. I’m also planning a feature for Harness called Pool. With permission, I could run some AI jobs on a friend’s spare graphics card while their PC is idle. They’d choose what to allow and could stop at any time.</p><p>It still costs electricity. The question is whether that’s cheaper than paying an online AI service for the same work.</p></details>
+<details><summary>What’s a token?</summary><p>A little chunk of text, like a word or part of a word. Many AI services charge for the number of tokens the AI reads and writes. Think of it as paying by the word, only the pieces are usually smaller.</p></details>
+<details><summary>What’s real so far?</summary><p>I’m building the software behind Loop. The lake, the recipe and all six previews here are illustrations of the idea. You can <a href="https://github.com/isaac10334/loop">look at the actual project on GitHub</a>.</p></details></div></div></section>
+</main><footer><span><i data-icon="heart"></i> Made for Mom &amp; Dad</span><a href="#top">Back to the lake ↑</a></footer></body></html>

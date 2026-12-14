@@ -1,0 +1,101 @@
+// Loop Lake • draw the postcard at one logical pixel per brush stroke.
+(() => {
+ const view=document.querySelector('#lake'), still=document.createElement('canvas'), water=document.createElement('canvas');
+ const motion=document.querySelector('#motion'), pref=matchMedia('(prefers-reduced-motion: reduce)');
+ let W,H,shore,c,seed,time=0,frame,last=0,inView=true,paused=pref.matches,rock,house,moon;
+ const {sin,cos,PI,round,floor,abs,sqrt}=Math, rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const ink='#101331',deep='#191b43',cream='#fff2b0',coral='#ec765f';
+ function r(x,y,w,h,col){c.fillStyle=col;c.fillRect(round(x),round(y),round(w),round(h))}
+ function dot(x,y,col){r(x,y,1,1,col)}
+ function line(x,y,X,Y,col,size=1){let n=Math.max(abs(X-x),abs(Y-y),1);for(let i=0;i<=n;i++)r(x+(X-x)*i/n,y+(Y-y)*i/n,size,size,col)}
+ function oval(x,y,a,b,col){for(let i=-b;i<=b;i++){let d=round(a*sqrt(1-i*i/b/b));r(x-d,y+i,d*2+1,1,col)}}
+ function glow(x,y,w,col){let g=c.createRadialGradient(x,y,0,x,y,w);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');r(x-w,y-w,w*2,w*2,g)}
+ function pine(x,y,h,col,light){r(x-1,y-h,2,h,col);for(let k=0;k<5;k++){let top=y-h+round(k*h*.145),len=round(h*(.24+.023*k));for(let i=0;i<len;i++){let d=round(i*(.27+.047*k)+rand()*h*.019);r(x-d,top+i,d*2+1,1,col);if(light&&i>2&&rand()>.24)r(x+d-1,top+i,2,1,light)}}}
+ function clouds(x,y,n){for(let i=0;i<n;i++){let u=rand()*2-1,d=round((1-u*u)*8*rand());r(x+u*44,y-d,rand()*33+4,d+1,'#fa98a43b')}r(x-32,y+1,63,1,'#ffbd9a66')}
+ function base(){
+  seed=10334;c=still.getContext('2d');let sky=c.createLinearGradient(0,0,0,shore);
+  ['#101436','#1a2356','#373879','#8758a1','#e88193','#ffbb83'].forEach((v,i)=>sky.addColorStop([0,.27,.55,.75,.89,1][i],v));r(0,0,W,H,sky);
+  for(let i=0;i<W*.88;i++){let x=rand()*W,y=rand()*shore*.78;dot(x,y,`rgba(255,240,198,${rand()*.8})`);if(i%31===0){r(x-1,y,3,1,'#ffdca1');r(x,y-1,1,3,cream)}}
+  let [mx,my]=moon;glow(mx,my,60,'#ffc6804a');oval(mx,my,19,19,cream);oval(mx-8,my-5,4,3,'#ffdfa0');oval(mx+3,my+10,3,2,'#ffdfa0');oval(mx-5,my+6,2,2,'#ffdfa0');
+  for(let i=0;i<19;i++)clouds(rand()*W,shore-20-rand()*shore*.32,8);
+  for(let j=0;j<4;j++){
+   let col=['#925392','#613f83','#39336b','#252854'][j],a=rand()*11;
+   for(let x=0;x<W;x++){
+    let u=abs(x/W-.5)*2, ridge=abs(sin(x*.021+a))*16+abs(sin(x*.042+a))*7+sin(x*.17)*1.4+rand()*1.5;
+    let y=round(shore-47+j*16-u*52+ridge);r(x,y,1,shore-y+1,col);
+    if(j===0&&cos(x*.021+a)*sin(x*.021+a)>0)r(x,y,1,3+rand()*7,'#c66d99');
+    if(j>1&&rand()<.39)pine(x,y+4,4+rand()*10,col);
+   }
+  }
+  for(let x=0;x<W;x++)if(rand()<.075)r(x,shore-4-rand()*6,2,1,'#ffca7c');
+  for(let side of [0,1]){
+   let x=side?house:rock, dir=side?1:-1;
+   for(let k=-57;k<150;k++){
+    let xx=x+k*dir,b=shore-3-Math.min(10,(k+57)/3)+sin(k*.13)*2;
+    r(xx,b,1,shore-b+1,ink);if(k>-46&&rand()<.24)pine(xx,b+4,12+rand()*36+(k>24?rand()*37:0),'#171d42','#342c56');
+   }
+   for(let k=0;k<24;k++){let xx=x+(rand()*100-45)*dir,y=shore-6-rand()*5;oval(xx,round(y),round(rand()*9+2),4,'#282249');r(xx-4,y-4,6,1,'#774264')}
+  }
+  // Shoreline landing and lanterns.
+  for(let [x,d] of [[rock,1],[house,-1]]){
+   r(x-(d<0?72:0),shore-5,72,3,ink);r(x-(d<0?72:0),shore-5,72,1,'#aa6363');
+   for(let i=0;i<5;i++){let u=x+d*(28+i*10);r(u,shore-7,2,8,ink);if(i%2===0){r(u,shore-11,1,6,ink);r(u-1,shore-12,3,3,cream);glow(u,shore-11,9,'#ff943091')}}
+  }
+  lighthouse(rock,shore-10);lodge(house,shore-10);
+  for(let j=0;j<2;j++){let x=j?W-4:5;pine(x,shore,round(95+rand()*28),ink,'#342849');pine(x+(j?-16:16),shore,61,ink)}
+  r(0,shore,W,1,ink);
+  c=water.getContext('2d');let g=c.createLinearGradient(0,0,0,H-shore);g.addColorStop(0,'#b1618d');g.addColorStop(.37,'#3b3b79');g.addColorStop(1,ink);r(0,0,W,H-shore,g);
+  for(let i=0;i<W*2;i++)r(rand()*W,rand()*(H-shore),rand()*16,1,rand()>.5?'#f595ad33':'#15153b55');
+ }
+ function windowAt(x,y,w,h){r(x-2,y-2,w+4,h+4,ink);r(x,y,w,h,'#f99a42');r(x,y+2,w,h-3,cream);r(x+floor(w/2),y,1,h,'#6e3440');r(x,y+3,w,1,'#6e3440');r(x-2,y+h+1,w+4,1,'#ffae6d');glow(x+w/2,y+h/2,w*1.7,'#ff9a3855')}
+ function lighthouse(x,y){
+  for(let i=0;i<59;i++){let w=7+floor(i/10),stripe=i>13&&i<25||i>38&&i<50;let v=y-59+i;r(x-w-2,v,w*2+4,1,ink);r(x-w,v,w*2,1,stripe?'#ae3949':'#bd88a0');r(x-2,v,w+2,1,stripe?coral:'#ffcfaa');r(x+w-2,v,2,1,stripe?'#ff9b68':cream)}
+  for(let k of [17,42]){r(x-2,y-k,4,7,ink);r(x-1,y-k+1,2,4,'#ffbb52')}
+  r(x-15,y-62,31,4,ink);r(x-15,y-62,31,1,'#f37856');r(x-13,y-66,27,1,ink);for(let i=-12;i<=12;i+=4)r(x+i,y-66,1,5,ink);
+  r(x-9,y-78,19,16,ink);r(x-7,y-76,15,12,'#ffa145');r(x-5,y-75,11,10,cream);
+  for(let i of [-5,4])r(x+i,y-76,1,13,'#a95541');
+  for(let k=0;k<9;k++){r(x-k-2,y-87+k,5+2*k,1,ink);r(x-k,y-86+k,1+2*k,1,'#933047');r(x,y-86+k,k+1,1,coral)}
+  r(x-12,y-78,25,2,ink);r(x,y-95,1,10,ink);r(x+1,y-95,8,4,coral);r(x-4,y-10,8,10,ink);r(x-2,y-9,4,8,'#ffb05a');glow(x,y-70,27,'#ffd26080');
+ }
+ function lodge(x,y){
+  r(x-38,y-37,78,37,ink);r(x-36,y-32,72,30,'#793749');for(let k=0;k<7;k++)r(x-36,y-4-k*4,72,1,'#46233d');
+  r(x+20,y-73,10,27,ink);r(x+22,y-72,6,24,'#a3464e');r(x+18,y-74,14,4,ink);r(x+19,y-74,12,1,'#ff9c6b');
+  // A long tiled roof, with a separate front-facing gable.
+  for(let i=0;i<28;i++){let a=x-16-i,b=x+24+floor(i*.7),v=y-63+i;r(a-2,v,b-a+5,1,ink);r(a,v,b-a,1,i%5===0?'#a03650':'#d15450');if(i%5)for(let u=a+2;u<b-2;u+=7)dot(u,v,'#ff8560')}
+  r(x-43,y-36,88,4,ink);r(x-16,y-64,41,2,'#ff9861');
+  for(let i=0;i<=25;i++){let v=y-63+i;r(x-15-i,v,2*i+1,1,'#81354b');r(x-15-i,v,i+1,1,'#a44a46');if(i%4===0)r(x-15-i,v,2*i+1,1,'#532b45')}
+  line(x-44,y-36,x-15,y-66,ink,4);line(x-15,y-66,x+12,y-36,ink,4);line(x-44,y-37,x-15,y-67,'#ffba70',2);line(x-15,y-67,x+13,y-37,'#ff8754',2);
+  windowAt(x-19,y-49,9,10);windowAt(x-31,y-26,11,13);windowAt(x-12,y-26,11,13);windowAt(x+21,y-26,11,13);
+  r(x+5,y-27,12,27,ink);r(x+7,y-25,8,21,'#d36640');r(x+8,y-24,6,11,cream);dot(x+13,y-9,cream);
+  for(let i of [-37,-16,2,18,36])r(x+i,y-32,2,32,ink);
+  r(x-40,y-4,81,4,ink);r(x-40,y-4,81,1,'#c0735d');for(let k=0;k<3;k++)r(x+4-k,y-3+2*k,14+k*2,1,'#eca065');
+  for(let i=0;i<16;i++){let u=x-36+i*5,v=y-33+round(3*abs(sin(i*PI/7.5)));r(u,v,2,2,i%2?'#ffb849':cream)}
+  glow(x+10,y-14,23,'#ff9c444d');
+ }
+ function boat(x,y,dir){
+  const b=(u,v,w,h,col)=>r(x+(dir>0?u:-u-w),y+v,w,h,col);
+  for(let i=0;i<13;i++)b(-20-i*3,i%4,4+sin(time*5+i)*3,1,'#ffc4a071');
+  for(let i=0;i<6;i++)b(-17+i,-6+i,37-i*2,1,i===1?coral:ink);
+  b(-11,-14,20,8,ink);b(-12,-15,23,2,'#ffaa69');for(let i=-9;i<9;i+=6)b(i,-12,4,4,cream);
+  b(-8,-22,5,7,ink);b(-9,-23,7,3,coral);b(5,-21,1,6,ink);b(0,-21,5,3,'#77f0c8');
+  for(let i=0;i<6;i++){let u=(time*11+5*i)%30;b(-9-u,-25-u*.56+2*sin(i+time),3+u*.16,3+u*.1,`rgba(255,223,210,${.68-u*.022})`)}
+  for(let i=0;i<5;i++)b(-8+sin(time*3+i)*6,3+i*2,11-i,1,'#ffc76a9c');
+ }
+ function paint(){
+  c=view.getContext('2d');c.drawImage(still,0,0);
+  for(let i=0;i<19;i++){let u=sin(time*2+i*2.4);if(u>.35){let x=(i*113+45)%W,y=(i*53+11)%round(shore*.56);r(x-1,y,3,1,'#ffdead');if(u>.87)r(x,y-2,1,5,cream)}}
+  let a=time%13;if(a<1.3){let x=W*.76-a*65,y=31+a*31;for(let i=0;i<21&&i<a*70;i++)r(x+i,y-i*.48,2,1,`rgba(255,246,204,${(1-i/21)*(1-a/1.3)})`)}
+  let light=sin(time*.93),dx=round(light*W*.43);for(let i=0;i<abs(dx);i++){let w=round(2+i*.085);r(rock+i*Math.sign(dx),shore-80-w-i*.045,1,2*w,`rgba(255,226,144,${.24*(1-i/abs(dx))})`)}glow(rock,shore-80,23+9*cos(time*1.86),'#ffda886e');
+  for(let i=0;i<9;i++){let v=(time*8+i*5)%45;oval(round(house+25+v*.34+sin(v*.23+time)*3),round(shore-88-v),round(2+v*.1),round(2+v*.08),`rgba(255,221,199,${.55-v/85})`)}
+  c.drawImage(water,0,shore+1);c.globalAlpha=.57;
+  for(let j=1;j<H-shore;j++){let dx=round((sin(j*16+time*2)+sin(j*3.2-time*3))*(2+j*.065));c.drawImage(still,0,shore-1-floor(j*.92),W,1,dx,shore+j,W,1)}c.globalAlpha=1;
+  for(let i=0;i<245;i++){let x=(i*89+sin(i+time)*5)%W,y=shore+1+(i*29%(H-shore-1));r(x,y,3+3*sin(time*2+i),1,i%3?'#a78fe044':'#ffccb461')}
+  for(let [x,col] of [[rock,'#ffc453ad'],[house,'#ff965987'],[W*.5,'#ffab9577']])for(let i=0;i<38;i++){let y=shore+2+(i*7)%(H-shore-3);r(x+sin(i*3+time*2)*(9+i*.45)-6,y,3+10*abs(sin(time+i)),1,col)}
+  let p=sin(time*.23-.55);boat(round(W*.5+p*W*.235),shore+round((H-shore)*.48+sin(time*3)),cos(time*.23-.55)>0?1:-1);
+  for(let j=0;j<2;j++){let x=j?W-2:1;for(let i=0;i<9;i++){let h=round(28+24*sin(i*7)+i*4);pine(x+(j?-1:1)*i*10,H+6,h,ink)}}
+ }
+ function tick(now){if(now-last>=49){time+=Math.min(90,now-last)/1000;last=now;paint()}frame=requestAnimationFrame(tick)}
+ function play(){cancelAnimationFrame(frame);motion.setAttribute('aria-label',paused?'Play animation':'Pause animation');motion.textContent=paused?'Play':'Pause';document.body.classList.toggle('paused',paused);if(!paused&&inView)frame=requestAnimationFrame(tick)}
+ function size(){let a=view.clientWidth/view.clientHeight;W=Math.max(320,Math.min(900,round(350*a)));H=round(W/a);shore=round(H-Math.min(91,H*.215));rock=round(W*.158);house=round(W*.831);moon=[round(W*.815),round(shore*.35)];if(W<470)moon=[W-36,shore-137];for(let v of [still,water,view]){v.width=W;v.height=H;v.getContext('2d').imageSmoothingEnabled=false}base();paint()}
+ motion.onclick=()=>{paused=!paused;play()};pref.onchange=()=>{paused=pref.matches;play()};new IntersectionObserver(([e])=>{inView=e.isIntersecting;play()}).observe(view);new ResizeObserver(size).observe(view);size();play();
+})();
