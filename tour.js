@@ -18,7 +18,7 @@ const icons={
 function icon(name){let rows=icons[name==='back'?'arrow':name].split('|'),paths=['',''];rows.forEach((s,y)=>[...s].forEach((v,x)=>{if(v!=='.')paths[+(v==='o')]+=`M${x} ${y}h1v1h-1Z`}));return `<svg aria-hidden="true" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" ${name==='back'?'style="transform:rotate(180deg)"':''}><path fill="currentColor" d="${paths[0]}"/><path fill="var(--fill,#ffad68)" d="${paths[1]}"/></svg>`}
 function stamp(name){return `<i>${icon(name)}</i>`}
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
-const reduced=()=>document.body.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scale=n=>[n+' cup'+(n===1?'':'s'),['','¾ cup','1½ cups','2¼ cups','3 cups'][n],2*n];
 const names=['Flour','Milk','Eggs'];
 function cakes(canvas,n,shopping=false){
@@ -47,4 +47,18 @@ function recipe(animate){
  if(animate&&!reduced())$('#cakes').animate([{transform:'translateY(-8px)',opacity:.6},{transform:'none',opacity:1}],{duration:270,easing:'cubic-bezier(.16,1,.3,1)'});
 }
 $('#double').onclick=e=>{servings=3-servings;recipe(e.detail)};$('#switch').onclick=e=>{shopping=!shopping;recipe(e.detail)};recipe();
+if(!reduced() && 'IntersectionObserver' in window){
+ const arrivals=new IntersectionObserver(entries=>{
+  let delay=0;
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   const el=entry.target;
+   arrivals.unobserve(el);
+   el.style.setProperty('--delay',Math.min(delay,140)+'ms');
+   el.classList.add('arrive');
+   delay+=24;
+  }
+ });
+ document.querySelectorAll('.story > *, .picnic, #tour h2, .intro, #stops button, .deck, #why .split > *').forEach(el=>arrivals.observe(el));
+}
 $('details').ontoggle=e=>requestAnimationFrame(()=>requestAnimationFrame(()=>$('.flip').classList.toggle('on',e.target.open)));
