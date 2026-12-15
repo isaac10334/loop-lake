@@ -74,8 +74,24 @@
   if(p===5)$('#echo').textContent=state.cmd;
  }
  function go(to,e){
-  const dir=Math.sign(to-state.page);state.page=(to+6)%6;render();
-  if(e.detail&&!reduced())stage.animate([{transform:`translateX(${dir*24}px)`,opacity:.6},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)'});
+  const dir=Math.sign(to-state.page);
+  if(!dir)return;
+  const title=$('#title');
+  title.getAnimations().forEach(a=>a.cancel());
+  state.page=(to+slides.length)%slides.length;render();
+  if(e.detail&&!reduced()){
+   const easing='cubic-bezier(.16,1,.3,1)';
+   const enter=(node,offset,duration)=>node.animate([
+    {transform:`translateX(${dir*offset}px)`,opacity:.35},
+    {transform:'none',opacity:1}
+   ],{duration,easing});
+   enter(title,12,190);enter(stage.querySelector('.guide'),22,230);
+   const screen=stage.querySelector('.screen');
+   enter(screen,48,340);
+   // A stepped pixel wipe advances from the navigation side.
+   const edge=dir>0?'0 0 0 70%':'0 70% 0 0';
+   screen.animate([{clipPath:`inset(${edge})`},{clipPath:'inset(0 0 0 0)'}],{duration:170,easing:'steps(10,end)'});
+  }
   if(stage.getBoundingClientRect().top<0) $('.bar').scrollIntoView({block:'start'});
  }
  $('#prev').onclick=e=>go(state.page-1,e);$('#next').onclick=e=>go(state.page+1,e);
